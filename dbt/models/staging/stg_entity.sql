@@ -27,7 +27,7 @@ renamed as (
         cast(corporate_tax_rate as decimal(5,4))   as corporate_tax_rate,
 
         -- Lineage: keep the load time, drop the file path (not needed downstream)
-        ingested_at
+        ingested_at as _ingested_at
 
     from source
 

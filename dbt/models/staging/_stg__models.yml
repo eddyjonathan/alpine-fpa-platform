@@ -1,0 +1,115 @@
+version: 2
+
+models:
+  - name: stg_entity
+    description: "Legal entities of the group: one row per company."
+    columns: 
+      - name: entity_id
+        description: "two-letter entity code"
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['LU','FR','BE','DE']
+  
+  - name: stg_account
+    description: "Chart of accounts: one row per GL account, with its P&L line and sign."
+    columns: 
+      - name: account_id
+        data_tests:
+          - unique
+          - not_null
+      - name: pl_sign
+        description: "+1 if the account adds to profit, -1 if it reduces it."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1,-1] 
+                quote: false
+    
+  - name: stg_date
+    description: "Calendar: one row per day from 2024 to 2026, with month and closing flags."
+    columns: 
+      - name: date_key
+        data_tests:
+          - unique
+          - not_null
+      - name: calendar_date
+        data_tests:
+          - unique
+          - not_null
+  - name: stg_department
+    description: "{{ doc('stg_department') }}"
+    columns:
+      - name: department_id
+        data_tests:
+          - unique
+          - not_null
+  
+  - name: stg_product_line
+    description: "{{ doc('stg_product_line') }}"
+    columns:
+      - name: product_line_id
+        data_tests:
+          - unique
+          - not_null
+    
+  - name: stg_scenario
+    description: "{{ doc('stg_scenario') }}"
+    columns:
+      - name: scenario_id
+        data_tests: 
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ACT', 'BUD', 'FC_6_6', 'FC_9_3']
+
+  - name: stg_gl_actuals
+    description: "General ledger actuals: one row per journal line."
+    columns:
+      - name: journal_line_id
+        data_tests:
+          - unique
+          - not_null
+      - name: entity_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_entity')
+                field: entity_id
+      - name: account_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_account')
+                field: account_id
+
+      - name: department_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_department')
+                field: department_id
+      
+      - name: amount_eur
+        data_tests: 
+          - not_null
+
+  - name: stg_plan
+    description: "Budget and forecast amounts at month x entity x account x department x product line grain."
+    columns: 
+      - name: scenario_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['BUD','FC_6_6','FC_9_3']
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_account')
+                field: account_id
