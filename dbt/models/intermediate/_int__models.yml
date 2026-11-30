@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: int_gl_actuals_monthly
+    description: >
+      General ledger actuals summed to monthly grain: one row per month, entity,
+      account, department and product line. Matches the grain of the budget and
+      forecasts so the two can be compared. scenario_id is always ACT.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: 
+            combination_of_columns:
+              - period_month
+              - entity_id
+              - account_id
+              - department_id
+              - product_line_id  
+
+  - name: int_pnl_all_scenarios
+    description: >
+      Actuals, budget and forecasts stacked in one table at monthly grain, one row
+      per scenario, month, entity, account, department and product line.
+      signed_amount_eur applies the account's P&L sign (+1 revenue, -1 costs),
+      so summing it gives profit directly.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: 
+            combination_of_columns:
+              - scenario_id
+              - period_month
+              - entity_id
+              - account_id
+              - department_id
+              - product_line_id
+    columns:
+      - name: scenario_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['ACT','BUD','FC_6_6','FC_9_3']
+
+      - name: pl_sign
+        data_tests:
+          - not_null
+      - name: signed_amount_eur
+        data_tests: 
+          - not_null
+
+           
