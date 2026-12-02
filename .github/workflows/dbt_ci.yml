@@ -1,0 +1,54 @@
+# Name shown in the GitHub "Actions" tab
+name: dbt CI
+
+# WHEN to run: every time a pull request targets main
+# (on opening it, and on every new push to the PR's branch)
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  dbt-build:
+    name: dbt build                      # the check name shown on the PR page
+    runs-on: ubuntu-latest               # a fresh Linux machine, deleted after the run
+
+    # Environment variables available to every step.
+    # The values come from the encrypted repository secrets and never appear in logs.
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      # Tell dbt to use the CI profile (dbt/ci/profiles.yml), not ~/.dbt
+      DBT_PROFILES_DIR: ${{ github.workspace }}/dbt/ci
+
+    # Run every command from the dbt folder (where dbt_project.yml lives)
+    defaults:
+      run:
+        working-directory: dbt
+
+    steps:
+      # 1. Download the repo's code (the PR's version) onto the machine
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      # 2. Install Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 3. Install the exact dbt version pinned in requirements.txt (one folder up)
+      - name: Install dbt
+        run: pip install --requirement ../requirements.txt
+
+      # 4. Install dbt_utils, using the versions in package-lock.yml
+      - name: Install dbt packages
+        run: dbt deps
+
+      # 5. Check the connection to Databricks before building anything
+      - name: Check the Databricks connection
+        run: dbt debug
+
+      # 6. Build all 19 models and run all 58 tests. Any failure fails the check.
+      - name: Build and test all models
+        run: dbt build
