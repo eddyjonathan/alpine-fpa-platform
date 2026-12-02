@@ -1,0 +1,114 @@
+version: 2
+
+models: 
+  - name: dim_account
+    description : "One row per GL account, with its name, P&L line, display order and sign"
+    columns: 
+      - name: account_id
+        data_tests:
+          - unique
+          - not_null
+    
+  - name: dim_date
+    description : "Calendar from 2024 to 2026, one row per day. Used to filter and group the P&L by month, quarter and year. is_closed_period marks months whose books are closed (actuals are final)."
+    columns: 
+      - name: date_key
+        data_tests:
+          - unique
+          - not_null
+          
+
+  - name: dim_department
+    description : "Cost centres: the departments responsible for costs (Sales, Marketing, Operations, R&D, Finance, HR, IT, Executive), grouped into functions."
+    columns: 
+      - name: department_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_entity
+    description : "Legal companies of the group: one row per country (LU headquarters, FR, DE, BE). Used to see each country's P&L and the consolidated group total."
+    columns: 
+      - name: entity_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_product_line
+    description : "Product lines sold by the group (Hiking, Camping, Cycling, Winter Sports). Only revenue and COGS lines have a product line, which allows a gross margin by product."
+    columns: 
+      - name: product_line_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_scenario
+    description : "Versions of the numbers: Actual (what happened), Budget (what was planned) and the 2026 forecasts 6+6 and 9+3 (updated expectations). Comparing scenarios is the core of Budget vs Actual reporting."
+    columns: 
+      - name: scenario_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fct_pnl_monthly
+    description: "The monthly P&L for every scenario: one row per scenario, month, entity, account, department and product line. amount_eur is always positive; signed_amount_eur adds revenue and subtracts costs, so summing it gives profit. Feeds every Budget vs Actual and forecast report."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns: 
+          arguments: 
+            combination_of_columns:
+              - scenario_id
+              - period_month
+              - entity_id
+              - account_id
+              - department_id
+              - product_line_id
+        
+    columns: 
+      - name: scenario_id
+        data_tests:
+          - relationships:
+              arguments:
+                  to: ref('dim_scenario')
+                  field: scenario_id
+      
+      - name: period_month
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                  to: ref('dim_date')
+                  field: calendar_date
+
+      - name: entity_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                  to: ref('dim_entity')
+                  field: entity_id
+
+
+      - name: account_id
+        data_tests:
+          - not_null
+          - relationships: 
+              arguments:
+                  to: ref('dim_account')
+                  field: account_id 
+
+        
+      - name: department_id
+        data_tests:
+          - relationships:
+              arguments:
+                 to: ref('dim_department')
+                 field: department_id
+              
+      - name: product_line_id
+        data_tests:
+          - relationships:
+              arguments:
+                  to: ref('dim_product_line')
+                  field: product_line_id
+
+        
