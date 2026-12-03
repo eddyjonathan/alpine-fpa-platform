@@ -1,0 +1,11 @@
+alpine_fpa:                       # must match "profile:" in dbt_project.yml
+  target: ci
+  outputs:
+    ci:
+      type: databricks
+      catalog: alpine
+      schema: dbt_ci              # CI builds in its own schema, never touching your dbt_dev
+      host: "{{ env_var('DATABRICKS_HOST') }}"           # value comes from the GitHub secret
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      threads: 4
