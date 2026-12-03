@@ -21,7 +21,7 @@ Databricks (Unity Catalog, Delta Lake, SQL Warehouse) · dbt Core · Python · G
 | Silver: intermediate | dbt | Actuals aggregated to monthly grain, stacked with budget and forecasts, P&L sign applied |
 | Gold: marts | dbt | Star schema: 6 dimensions + `fct_pnl_monthly` |
 
-## Data quality: 58 tests
+## Data quality: 56 tests
 - **Keys and integrity:** unique, not_null, relationships on every model
 - **Grain:** no duplicated rows at month × entity × account × department × product line
 - **Finance reconciliations:**
@@ -52,6 +52,6 @@ dbt build
 ## Status
 - [x] Bronze ingestion
 - [x] dbt staging, intermediate and marts
-- [x] 58 data tests, including finance reconciliations
-- [ ] CI with GitHub Actions
+- [x] 56 data tests, including finance reconciliations
+- [x] CI with GitHub Actions
 - [ ] Power BI P&L and Budget vs Actual report
