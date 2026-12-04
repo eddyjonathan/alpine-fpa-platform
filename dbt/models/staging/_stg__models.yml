@@ -64,7 +64,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: ['ACT', 'BUD', 'FC_6_6', 'FC_9_3']
+                values: ['ACT', 'BUD', 'FC_6_6']
 
   - name: stg_gl_actuals
     description: "General ledger actuals: one row per journal line."
