@@ -1,0 +1,12 @@
+layout_order,layout_line,line_type,pl_line_order
+1,Revenue,section,1
+2,Cost of Goods Sold,section,2
+3,Gross Profit,subtotal,2
+4,Operating Expenses,section,3
+5,EBITDA,subtotal,3
+6,Depreciation & Amortization,section,4
+7,EBIT,subtotal,4
+8,Interest,section,5
+9,Profit before tax (EBT),subtotal,5
+10,Income Tax,section,6
+11,Net Income,subtotal,6
