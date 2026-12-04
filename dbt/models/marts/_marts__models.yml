@@ -111,4 +111,17 @@ models:
                   to: ref('dim_product_line')
                   field: product_line_id
 
-        
+  - name: dim_pnl_layout
+    description: "Layout of the P&L statement: one row per line shown in the report, in display order. Sections show one group of accounts; subtotals (Gross Profit, EBITDA, EBIT, EBT, Net Income) sum all sections down to that point." 
+    columns: 
+      - name: layout_order 
+        data_tests:
+          - unique
+          - not_null
+      - name: line_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['section','subtotal']
+
+
