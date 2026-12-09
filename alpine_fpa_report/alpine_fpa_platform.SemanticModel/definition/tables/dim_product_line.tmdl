@@ -1,0 +1,40 @@
+table dim_product_line
+	lineageTag: 37240c33-af89-4f09-b4cb-6ed9b6ac835b
+
+	column product_line_id
+		dataType: string
+		lineageTag: 46babdc3-14e5-449c-b232-5317ef2f3677
+		summarizeBy: none
+		sourceColumn: product_line_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_line_name
+		dataType: string
+		lineageTag: 13cdc7ee-a7a3-41e9-acd7-82b4745744f5
+		summarizeBy: none
+		sourceColumn: product_line_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_line_description
+		dataType: string
+		lineageTag: 8fcd3d52-9a1c-4632-b8a1-2795c644522d
+		summarizeBy: none
+		sourceColumn: product_line_description
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_product_line = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("dbc-4e67fdec-07fb.cloud.databricks.com", "/sql/1.0/warehouses/a64400280e658e4c", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    alpine_Database = Source{[Name="alpine",Kind="Database"]}[Data],
+				    dbt_dev_Schema = alpine_Database{[Name="dbt_dev",Kind="Schema"]}[Data],
+				    dim_product_line_Table = dbt_dev_Schema{[Name="dim_product_line",Kind="Table"]}[Data]
+				in
+				    dim_product_line_Table
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,24 @@
+relationship AutoDetected_910d4a41-1b1d-4b02-a70b-840ea4f3a999
+	fromColumn: fct_pnl_monthly.account_id
+	toColumn: dim_account.account_id
+
+relationship AutoDetected_fe280a72-7e67-4f53-82e6-427e113936d2
+	fromColumn: fct_pnl_monthly.department_id
+	toColumn: dim_department.department_id
+
+relationship AutoDetected_8ec7cad1-fa42-4767-a25d-aa78e56e40f8
+	fromColumn: fct_pnl_monthly.entity_id
+	toColumn: dim_entity.entity_id
+
+relationship AutoDetected_0c84a8d2-1b37-4e25-9c60-71b43299d288
+	fromColumn: fct_pnl_monthly.product_line_id
+	toColumn: dim_product_line.product_line_id
+
+relationship AutoDetected_c29ad649-5133-406c-b9fa-cca6b9eff521
+	fromColumn: fct_pnl_monthly.scenario_id
+	toColumn: dim_scenario.scenario_id
+
+relationship fa972190-19ea-ccc3-82d3-4ce1c60daa0c
+	fromColumn: fct_pnl_monthly.period_month
+	toColumn: dim_date.calendar_date
+

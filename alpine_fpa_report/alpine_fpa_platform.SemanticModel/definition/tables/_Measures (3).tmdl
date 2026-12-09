@@ -1,0 +1,307 @@
+table '_Measures (3)'
+	lineageTag: 72260d58-5fb6-492b-a8df-6299fa03a7e2
+
+	measure Actuals =
+			CALCULATE(
+			            SUM(fct_pnl_monthly[signed_amount_eur]),
+			            dim_scenario[scenario_id]="ACT"
+			)
+		formatString: #,##0;(#,##0)
+		lineageTag: ede65029-1c0a-4b25-b2fb-997b3d3feda7
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure Budget =
+			CALCULATE(
+			            SUM(fct_pnl_monthly[signed_amount_eur]),
+			            dim_scenario[scenario_id]="BUD"
+			)
+		formatString: #,##0;(#,##0)
+		lineageTag: 90d9e5eb-8f04-47f6-8889-25b8ba3fb7eb
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure Variance = [Actuals]-[Budget]
+		formatString: #,##0;(#,##0)
+		lineageTag: f80d2f55-ecd3-4d0a-8b1f-08752a237017
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure Variance_% =
+			DIVIDE(
+			    [Variance],ABS([Budget])
+			    )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 56aad462-85e5-4b2b-a1bd-ab52a78f31e0
+
+	measure Forecast_9_3 =
+			CALCULATE(
+			            SUM(fct_pnl_monthly[signed_amount_eur]),
+			            dim_scenario[scenario_id]="FC_9_3"
+			)
+		lineageTag: 71c0f901-cd7e-4815-96c7-22cb492105fc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PnL Actual' =
+			
+			-- Which P&L line is the matrix currently calculating?
+			VAR LineType  = SELECTEDVALUE ( dim_pnl_layout[line_type] )      -- "section" or "subtotal"
+			VAR LineOrder = SELECTEDVALUE ( dim_pnl_layout[pl_line_order] )  -- which section / up to which section
+			RETURN
+			    SWITCH (
+			        LineType,
+			        -- A section: only the accounts of that section
+			        "section",  CALCULATE ( [Actuals], dim_account[pl_line_order] = LineOrder ),
+			        -- A subtotal: all sections from the top down to this one (signed amounts add up correctly)
+			        "subtotal", CALCULATE ( [Actuals], dim_account[pl_line_order] <= LineOrder )
+			    )
+		formatString: #,##0;(#,##0)
+		lineageTag: 5a8ac67f-99b1-438b-9db6-7aaf74bd46b7
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'PnL Budget' =
+			
+			-- Which P&L line is the matrix currently calculating?
+			VAR LineType  = SELECTEDVALUE ( dim_pnl_layout[line_type] )      -- "section" or "subtotal"
+			VAR LineOrder = SELECTEDVALUE ( dim_pnl_layout[pl_line_order] )  -- which section / up to which section
+			RETURN
+			    SWITCH (
+			        LineType,
+			        -- A section: only the accounts of that section
+			        "section",  CALCULATE ( [Budget], dim_account[pl_line_order] = LineOrder ),
+			        -- A subtotal: all sections from the top down to this one (signed amounts add up correctly)
+			        "subtotal", CALCULATE ( [Budget], dim_account[pl_line_order] <= LineOrder )
+			    )
+		formatString: #,##0;(#,##0)
+		lineageTag: b8e735ef-6e4b-49a1-beb3-ec317fdda973
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'PnL Variance' = [PnL Actual] - [PnL Budget]
+		formatString: #,##0;(#,##0)
+		lineageTag: 2fe2b99f-30b6-4a5b-8e5c-2d31d8730f8c
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'PnL Variance %' =
+			DIVIDE(
+			    [PnL Variance], ABS([PnL Budget])
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: abd18604-241d-4143-8595-506fc489728a
+
+	measure Landing =
+			
+			
+			VAR _landing_actual = CALCULATE([Actuals],dim_date[is_closed_period]=TRUE () )
+			VAR _landing_forecast = CALCULATE([Forecast_9_3],dim_date[is_closed_period]=FALSE())
+			
+			RETURN
+			    _landing_actual + _landing_forecast
+		formatString: #,##0;(#,##0)
+		lineageTag: 3a055b3b-347d-42d2-a120-7b62225191da
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Landing vs Budget' = [Landing]-[Budget]
+		lineageTag: 397106bf-8c7f-4049-93ac-996d932b9f9c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PnL Landing' =
+			
+			-- Which P&L line is the matrix currently calculating?
+			VAR LineType  = SELECTEDVALUE ( dim_pnl_layout[line_type] )      -- "section" or "subtotal"
+			VAR LineOrder = SELECTEDVALUE ( dim_pnl_layout[pl_line_order] )  -- which section / up to which section
+			RETURN
+			    SWITCH (
+			        LineType,
+			        -- A section: only the accounts of that section
+			        "section",  CALCULATE ( [Landing], dim_account[pl_line_order] = LineOrder ),
+			        -- A subtotal: all sections from the top down to this one (signed amounts add up correctly)
+			        "subtotal", CALCULATE ( [Landing], dim_account[pl_line_order] <= LineOrder )
+			    )
+		formatString: #,##0;(#,##0)
+		lineageTag: 0cbe78b8-513a-438d-8906-e05eb0cccad6
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'PnL Landing vs Budget' = [PnL Landing] - [PnL Budget]
+		formatString: #,##0;(#,##0)
+		lineageTag: 2b33c3c5-1146-4485-afd1-c921a47f5ec6
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Month Colour' =
+			
+			-- For the month this column represents: is it closed (actual) or open (forecast)?
+			VAR IsClosed = SELECTEDVALUE ( dim_date[is_closed_period] )
+			RETURN
+			    IF (
+			        IsClosed = TRUE (),
+			        "#118DFF",      -- closed month: actual (Power BI's default blue)
+			        "#B4B2A9"       -- open month: forecast (grey, to show it's an estimate)
+			    )
+		lineageTag: 0e8bcc97-31d7-4dcc-a513-ef19d1521740
+
+	measure 'Revenue Actual' =
+			
+			CALCULATE (
+			    [Actuals],
+			    dim_account[pl_line_order] = 1
+			)
+		formatString: #,##0;(#,##0)
+		lineageTag: 38212195-7a68-4e25-a87d-479c822b5941
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Revenue Budget' =
+			
+			CALCULATE (
+			    [Budget],
+			    dim_account[pl_line_order] = 1
+			)
+		lineageTag: eb23f1d0-e687-4af6-9c0d-9c27904729f8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'EBITDA Actual' =
+			
+			CALCULATE (
+			    [Actuals],
+			    dim_account[pl_line_order] <= 3
+			)
+		formatString: #,##0;(#,##0)
+		lineageTag: 8505f15c-f7fa-4336-8d78-98c7e0992ec1
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Gross Profit Actual' =
+			
+			
+			CALCULATE (
+			    [Actuals],
+			    dim_account[pl_line_order] <= 2
+			)
+		lineageTag: fce4a147-0ba7-4c63-80f0-dee515536a16
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gross Margin %' =
+			
+			
+			DIVIDE (
+			    [Gross Profit Actual],
+			    [Revenue Actual]
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 6ac9d9e7-717b-4010-b6e3-ae05f38e5fcf
+
+	measure 'Revenue vs Budget %' =
+			
+			
+			DIVIDE([Revenue Actual] - [Revenue Budget], ABS([Revenue Budget]))
+		formatString: +0.0%;-0.0%
+		lineageTag: e840cf44-8c02-4967-9c36-148a18c17acd
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'EBITDA Budget' =
+			
+			CALCULATE (
+			    [Budget],
+			    dim_account[pl_line_order] <= 3
+			)
+		lineageTag: 2dfe08ec-bda2-4fdc-856e-5e2aea38193a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'EBITDA vs Budget %' =
+			
+			
+			DIVIDE([EBITDA Actual] - [EBITDA Budget], ABS([EBITDA Budget]))
+		formatString: +0.0%;-0.0%
+		lineageTag: 22801507-4bcc-4149-8007-a5d62f4f1d2a
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Gross Profit Budget' =
+			
+			
+			CALCULATE (
+			    [Budget],
+			    dim_account[pl_line_order] <= 2
+			)
+		lineageTag: 6a0ec765-76c2-49a9-953b-4f43c845954d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gross Margin % Budget' =
+			
+			DIVIDE([Gross Profit Budget], [Revenue Budget])
+		formatString: +0.0%;-0.0%
+		lineageTag: 01ad5d85-36f7-4d82-b1cc-15429440d778
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Landing vs Full-year Budget %' =
+			
+			VAR FullYearBudget = [Budget Full Year]          -- ignores the closed-period filter
+			RETURN
+			    DIVIDE ( [Landing] - FullYearBudget, ABS ( FullYearBudget ) )
+		formatString: +0.0%;-0.0%
+		lineageTag: 43e39f0c-979e-45b1-a01c-1dd89627d3e2
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Budget Full Year' = ```
+			
+			
+			CALCULATE (
+			    [Budget],                                     
+			    REMOVEFILTERS ( dim_date[is_closed_period] )    
+			)
+			```
+		lineageTag: 91390a5b-d5d6-405c-8a23-c775a0062da7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gross Margin vs Budget pts' = ```
+			
+			( [Gross Margin %] - [Gross Margin % Budget] ) * 100 
+			```
+		formatString: +0.0" pts";-0.0" pts"
+		lineageTag: 753c96b3-471a-41f8-8ee6-cd0b34b23b11
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Header Subtitle' =
+			
+			
+			VAR LastClosedMonth =
+			    CALCULATE (
+			        MAX ( dim_date[month_start] ),
+			        REMOVEFILTERS ( dim_date ),                -- look at the whole calendar, not just the selected year
+			        dim_date[is_closed_period] = TRUE ()
+			    )
+			RETURN
+			    "Actuals closed to " & FORMAT ( LastClosedMonth, "MMMM yyyy" )   -- e.g. "Actuals closed to October 2026"
+		lineageTag: b625ffec-0096-4706-8f6c-0ce370af93af
+
+	measure 'Budget Label' = "Plan · Jan–Dec " & SELECTEDVALUE ( dim_date[calendar_year] )
+		lineageTag: b0e11d90-c62d-4858-8813-d7767d087615
+
+	partition '_Measures (3)' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+

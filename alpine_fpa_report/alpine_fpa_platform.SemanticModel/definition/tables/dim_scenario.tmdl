@@ -1,0 +1,48 @@
+table dim_scenario
+	lineageTag: 37a226d9-758e-4973-be48-4b0bc5b35289
+
+	column scenario_id
+		dataType: string
+		lineageTag: d7391f06-aa4b-4bbf-8b1a-c971920ce641
+		summarizeBy: none
+		sourceColumn: scenario_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column scenario_name
+		dataType: string
+		lineageTag: 24ce86b5-298f-46eb-9c20-84b1d433caa2
+		summarizeBy: none
+		sourceColumn: scenario_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column scenario_description
+		dataType: string
+		lineageTag: 3da2794e-78c8-41d4-9362-229b9aeba85b
+		summarizeBy: none
+		sourceColumn: scenario_description
+
+		annotation SummarizationSetBy = Automatic
+
+	column scenario_coverage
+		dataType: string
+		lineageTag: f48848e2-d1e7-44fe-8eb8-d0f28d35425b
+		summarizeBy: none
+		sourceColumn: scenario_coverage
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_scenario = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("dbc-4e67fdec-07fb.cloud.databricks.com", "/sql/1.0/warehouses/a64400280e658e4c", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    alpine_Database = Source{[Name="alpine",Kind="Database"]}[Data],
+				    dbt_dev_Schema = alpine_Database{[Name="dbt_dev",Kind="Schema"]}[Data],
+				    dim_scenario_Table = dbt_dev_Schema{[Name="dim_scenario",Kind="Table"]}[Data]
+				in
+				    dim_scenario_Table
+
+	annotation PBI_ResultType = Table
+
