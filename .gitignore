@@ -10,3 +10,7 @@ logs/
 # Editor / OS clutter
 .vscode/
 .DS_Store
+
+# Power BI project: local settings and data cache (machine-specific, can be large)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
