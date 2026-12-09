@@ -1,0 +1,38 @@
+table dim_department
+	lineageTag: d16c9d09-5222-444e-bf88-8c7837b79a5c
+
+	column department_id
+		dataType: string
+		lineageTag: 715f8c51-20c3-48b3-a99c-d711711dcd13
+		summarizeBy: none
+		sourceColumn: department_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_name
+		dataType: string
+		lineageTag: a8334a58-076a-47cf-85ed-7305b3d87189
+		summarizeBy: none
+		sourceColumn: department_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column function_group
+		dataType: string
+		lineageTag: 662ceacf-6374-4588-85f7-004c82431a80
+		summarizeBy: none
+		sourceColumn: function_group
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_department = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("dbc-4e67fdec-07fb.cloud.databricks.com", "/sql/1.0/warehouses/a64400280e658e4c", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    alpine_Database = Source{[Name="alpine",Kind="Database"]}[Data],
+				    dbt_dev_Schema = alpine_Database{[Name="dbt_dev",Kind="Schema"]}[Data],
+				    dim_department_Table = dbt_dev_Schema{[Name="dim_department",Kind="Table"]}[Data]
+				in
+				    dim_department_Table
+

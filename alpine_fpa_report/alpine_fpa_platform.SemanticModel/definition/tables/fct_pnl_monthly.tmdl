@@ -1,0 +1,106 @@
+table fct_pnl_monthly
+	lineageTag: 5e30c2dc-c876-4a0a-a137-2be393498610
+
+	column scenario_id
+		dataType: string
+		isHidden
+		lineageTag: 827a3ef8-e313-4149-8af5-f096e1b2c684
+		summarizeBy: none
+		sourceColumn: scenario_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column period_month
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: a03e7dba-4f92-424f-9693-c8277f0a47d3
+		summarizeBy: none
+		sourceColumn: period_month
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column entity_id
+		dataType: string
+		isHidden
+		lineageTag: a1afd330-9ba5-4c4f-adca-37b06240f8fd
+		summarizeBy: none
+		sourceColumn: entity_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5bbd56a4-8ab2-41b8-9c80-de1231110542
+		summarizeBy: none
+		sourceColumn: account_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_id
+		dataType: string
+		isHidden
+		lineageTag: d2d78fdf-5ea7-4e7b-ae03-76c700b47c90
+		summarizeBy: none
+		sourceColumn: department_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_line_id
+		dataType: string
+		isHidden
+		lineageTag: a5f4c0c9-9212-4646-b41c-3bffe37c8595
+		summarizeBy: none
+		sourceColumn: product_line_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount_eur
+		dataType: double
+		lineageTag: cdd06281-b1d9-441e-b6b4-3312add9a3df
+		summarizeBy: sum
+		sourceColumn: amount_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column signed_amount_eur
+		dataType: double
+		lineageTag: e65da074-ebd3-4a11-95d5-d1a4a6ab822b
+		summarizeBy: sum
+		sourceColumn: signed_amount_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fct_pnl_monthly = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("dbc-4e67fdec-07fb.cloud.databricks.com", "/sql/1.0/warehouses/a64400280e658e4c", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    alpine_Database = Source{[Name="alpine",Kind="Database"]}[Data],
+				    dbt_dev_Schema = alpine_Database{[Name="dbt_dev",Kind="Schema"]}[Data],
+				    fct_pnl_monthly_Table = dbt_dev_Schema{[Name="fct_pnl_monthly",Kind="Table"]}[Data]
+				in
+				    fct_pnl_monthly_Table
+
+	annotation PBI_ResultType = Table
+

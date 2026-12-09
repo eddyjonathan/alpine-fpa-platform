@@ -1,0 +1,65 @@
+table dim_entity
+	lineageTag: ea9757df-3643-4bd2-82ab-e990f9785de7
+
+	column entity_id
+		dataType: string
+		lineageTag: bf7678e5-04d8-4914-87a6-7d9a08a86a64
+		summarizeBy: none
+		sourceColumn: entity_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column entity_name
+		dataType: string
+		lineageTag: f47d24d7-bfdd-4e15-9d33-58696a6323eb
+		summarizeBy: none
+		sourceColumn: entity_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: f00f0b1a-3209-43f6-a16b-44ae3cc8dcb9
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 6ff9093d-b63c-45f9-95db-4e0c3c9f387c
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column currency_code
+		dataType: string
+		lineageTag: 22aca451-a3ad-4f0e-8a50-b0da3b292fea
+		summarizeBy: none
+		sourceColumn: currency_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_headquarters
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 29676670-e089-4663-a3dc-7be4063ead1c
+		summarizeBy: none
+		sourceColumn: is_headquarters
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_entity = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("dbc-4e67fdec-07fb.cloud.databricks.com", "/sql/1.0/warehouses/a64400280e658e4c", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    alpine_Database = Source{[Name="alpine",Kind="Database"]}[Data],
+				    dbt_dev_Schema = alpine_Database{[Name="dbt_dev",Kind="Schema"]}[Data],
+				    dim_entity_Table = dbt_dev_Schema{[Name="dim_entity",Kind="Table"]}[Data]
+				in
+				    dim_entity_Table
+
+	annotation PBI_ResultType = Table
+

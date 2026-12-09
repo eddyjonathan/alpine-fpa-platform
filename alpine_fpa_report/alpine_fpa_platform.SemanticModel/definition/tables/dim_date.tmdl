@@ -1,0 +1,112 @@
+table dim_date
+	lineageTag: 5c2ba8a0-3c10-4e67-b2be-87b87dec79e3
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 20c150ec-5a34-415f-81c2-83385b9b9243
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = User
+
+	column calendar_date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 49b54055-0a74-4a13-a88e-dae51cdd9cca
+		summarizeBy: none
+		sourceColumn: calendar_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column calendar_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 3a85d0f6-a7f0-424b-8474-8f051a1f75d7
+		summarizeBy: none
+		sourceColumn: calendar_year
+
+		annotation SummarizationSetBy = User
+
+	column calendar_quarter
+		dataType: string
+		lineageTag: 7a4c9644-0cea-4e1d-83b2-891a642b0a44
+		summarizeBy: none
+		sourceColumn: calendar_quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: ecf9b656-f40d-438e-a2f5-afa4be1678cf
+		summarizeBy: none
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = User
+
+	column month_name
+		dataType: string
+		lineageTag: c6960ea2-d81b-4198-812e-b2ba985a0191
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_number
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4b3389f3-34c5-42fb-8ac1-a8a3fa923526
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column month_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6cf8adab-ba49-4e9f-a893-67ecc31d9bf4
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column fiscal_year
+		dataType: string
+		lineageTag: a70d5fc6-3412-4893-bb34-ee32790270e5
+		summarizeBy: none
+		sourceColumn: fiscal_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_closed_period
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 92b5cde4-ac4b-4a72-ae25-70b46d0f754f
+		summarizeBy: none
+		sourceColumn: is_closed_period
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("dbc-4e67fdec-07fb.cloud.databricks.com", "/sql/1.0/warehouses/a64400280e658e4c", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    alpine_Database = Source{[Name="alpine",Kind="Database"]}[Data],
+				    dbt_dev_Schema = alpine_Database{[Name="dbt_dev",Kind="Schema"]}[Data],
+				    dim_date_Table = dbt_dev_Schema{[Name="dim_date",Kind="Table"]}[Data]
+				in
+				    dim_date_Table
+

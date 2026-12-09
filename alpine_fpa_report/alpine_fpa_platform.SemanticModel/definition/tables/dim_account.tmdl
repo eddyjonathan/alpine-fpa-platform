@@ -1,0 +1,77 @@
+table dim_account
+	lineageTag: 9b1c4f46-4eb8-4bbe-861d-cca0bf299ec8
+
+	column account_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 59ead54a-87a1-496c-bce0-49ad24d18bb8
+		summarizeBy: none
+		sourceColumn: account_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_name
+		dataType: string
+		lineageTag: ca3741bf-026e-4035-a7d9-d4396faba173
+		summarizeBy: none
+		sourceColumn: account_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_type
+		dataType: string
+		lineageTag: 24cabdbd-8a84-4844-878f-fa24c7b11259
+		summarizeBy: none
+		sourceColumn: account_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column pl_line
+		dataType: string
+		lineageTag: 8ef85fb8-922b-4d20-afd8-d611b95f9930
+		summarizeBy: none
+		sourceColumn: pl_line
+		sortByColumn: pl_line_order
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column pl_line_order
+		dataType: int64
+		formatString: 0
+		lineageTag: c4168736-5fd0-4ece-8243-25146939e7a2
+		summarizeBy: none
+		sourceColumn: pl_line_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column pl_sign
+		dataType: int64
+		formatString: 0
+		lineageTag: 972f6ded-f566-42ac-9d52-c8eb9f23bd9e
+		summarizeBy: none
+		sourceColumn: pl_sign
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_contra_account
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 81dab7f2-2911-4430-a387-4f586c21b234
+		summarizeBy: none
+		sourceColumn: is_contra_account
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_account = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("dbc-4e67fdec-07fb.cloud.databricks.com", "/sql/1.0/warehouses/a64400280e658e4c", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    alpine_Database = Source{[Name="alpine",Kind="Database"]}[Data],
+				    dbt_dev_Schema = alpine_Database{[Name="dbt_dev",Kind="Schema"]}[Data],
+				    dim_account_Table = dbt_dev_Schema{[Name="dim_account",Kind="Table"]}[Data]
+				in
+				    dim_account_Table
+

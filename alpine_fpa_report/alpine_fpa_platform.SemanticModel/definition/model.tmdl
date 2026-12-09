@@ -1,0 +1,27 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["dim_account","dim_date","dim_department","dim_entity","dim_product_line","dim_scenario","fct_pnl_monthly","_Measures (2)","_Measures","_Measures (3)","dim_pnl_layout"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_account
+ref table dim_date
+ref table dim_department
+ref table dim_entity
+ref table dim_product_line
+ref table dim_scenario
+ref table fct_pnl_monthly
+ref table '_Measures (3)'
+ref table dim_pnl_layout
+
+ref cultureInfo en-US
+

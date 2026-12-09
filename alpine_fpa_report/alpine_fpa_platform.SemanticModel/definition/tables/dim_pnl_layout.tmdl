@@ -1,0 +1,53 @@
+table dim_pnl_layout
+	lineageTag: 87ee9d46-c4e3-4fce-ab1c-40da49b3283d
+
+	column layout_order
+		dataType: int64
+		formatString: 0
+		lineageTag: cc97610a-fa63-4758-b7e2-d06aa2ac70b0
+		summarizeBy: sum
+		sourceColumn: layout_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column layout_line
+		dataType: string
+		lineageTag: 03d4f9d7-3f37-42e5-b395-8e8fdc8333a3
+		summarizeBy: none
+		sourceColumn: layout_line
+		sortByColumn: layout_order
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column line_type
+		dataType: string
+		lineageTag: 7a271218-d782-4048-900e-86b1928c305a
+		summarizeBy: none
+		sourceColumn: line_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column pl_line_order
+		dataType: int64
+		formatString: 0
+		lineageTag: c7dfc848-4bb6-4d83-975f-4cee02004a61
+		summarizeBy: sum
+		sourceColumn: pl_line_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_pnl_layout = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("dbc-4e67fdec-07fb.cloud.databricks.com", "/sql/1.0/warehouses/a64400280e658e4c", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    alpine_Database = Source{[Name="alpine",Kind="Database"]}[Data],
+				    dbt_dev_Schema = alpine_Database{[Name="dbt_dev",Kind="Schema"]}[Data],
+				    dim_pnl_layout_Table = dbt_dev_Schema{[Name="dim_pnl_layout",Kind="Table"]}[Data]
+				in
+				    dim_pnl_layout_Table
+
+	annotation PBI_ResultType = Table
+
