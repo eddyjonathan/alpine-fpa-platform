@@ -1,6 +1,7 @@
 -- Revenue drivers: units and price, per month x entity x product line x scenario
 with source as (
     select * from {{ source('bronze', 'fact_sales_volume') }}
+    {{ limit_data_in_dev('period') }}
 ),
 renamed as (
     select
