@@ -1,6 +1,6 @@
 with gl_actuals as (
     
-    select * from {{ ref('stg_gl_actuals') }} 
+    select * from {{ ref('int_gl_journal_lines') }}  -- canged the source from ref('stg_gl_actuals') to ref('int_gl_journal_lines')
 
 ),
 
