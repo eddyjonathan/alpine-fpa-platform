@@ -7,6 +7,16 @@ final as (
 
     select 
 
+        -- One-column fingerprint of the row's grain (6 columns → 1 hashed key)
+        {{ dbt_utils.generate_surrogate_key([
+            'scenario_id',
+            'period_month',
+            'entity_id',
+            'account_id',
+            'department_id',
+            'product_line_id'
+        ]) }}                               as pnl_key,
+
        scenario_id,
        period_month,
        entity_id,

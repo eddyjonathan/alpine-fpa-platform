@@ -70,6 +70,12 @@ models:
               arguments:
                   to: ref('dim_scenario')
                   field: scenario_id
+                
+      - name: pnl_key
+        description: "Surrogate key: a hash of the six grain columns. One value per row."
+        data_tests:
+          - unique
+          - not_null
       
       - name: period_month
         data_tests:
