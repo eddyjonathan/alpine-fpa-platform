@@ -1,0 +1,13 @@
+snapshots:
+  - name: snap_account
+    # Snapshot the RAW source: we want to capture exactly what the source system delivered, over time
+    relation: source('bronze', 'dim_account')
+    config:
+      unique_key: account_id          # how to recognise the same account across runs
+      strategy: check                 # detect changes by comparing column values
+      check_cols:                     # the columns whose changes we want to track
+        - account_name
+        - account_type
+        - pl_line
+        - pl_line_order
+        - pl_sign
