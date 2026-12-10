@@ -1,6 +1,7 @@
     with source as (
 
         select * from {{ source('bronze','fact_gl_actuals') }}
+        {{ limit_data_in_dev('posting_date') }}
 
     ),
 
