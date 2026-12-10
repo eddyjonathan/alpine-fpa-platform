@@ -5,6 +5,9 @@ it turns raw accounting exports from 4 countries into one tested, consolidated P
 with Budget vs Actual and forecast reporting.
 
 ![Architecture](docs/architecture.png)
+## Lineage
+Generated with `dbt docs`: every model traced back to its source tables.
+![dbt lineage](docs/lineage.png)
 
 ## Business context
 What problem this platform solves, who uses it, and a glossary of the finance terms:
